@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>氏名コード (Shimei Code) | インクルーシブな社会に向けた新しい名前のインフラ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+        }
+        @keyframes scan-wave {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        .scan-active {
+            animation: scan-wave 1.5s infinite;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(244, 63, 94, 0.2); }
+            50% { border-color: rgba(244, 63, 94, 0.8); }
+        }
+        .pulse-input-err {
+            animation: pulse-border 1.5s infinite;
+        }
+        /* メディアクエリによる動きの最小化への配慮 */
+        @media (prefers-reduced-motion: reduce) {
+            .scan-active {
+                animation: none !important;
+            }
+            .pulse-input-err {
+                animation: none !important;
+            }
+            .transition-all, .transition {
+                transition: none !important;
+            }
+        }
+        /* 視覚的には隠すがスクリーンリーダーにのみ読ませるスタイル */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-lg">
+                        氏
+                    </div>
+                    <span class="font-bold text-xl tracking-wider text-slate-900">氏名コード <span class="text-xs px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full font-normal">提案モデル</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-600">
+                    <a href="#problem" class="hover:text-indigo-600 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-md px-1.5 py-0.5">解決する課題</a>
+                    <a href="#solution" class="hover:text-indigo-600 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-md px-1.5 py-0.5">氏名コードとは</a>
+                    <a href="#interactive-demo" class="hover:text-indigo-600 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-md px-1.5 py-0.5">体験シミュレーター</a>
+                    <a href="#impact" class="hover:text-indigo-600 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-md px-1.5 py-0.5">社会的意義</a>
+                    <a href="#limitations" class="hover:text-indigo-600 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-md px-1.5 py-0.5">前提条件と限界</a>
+                </div>
+                <div>
+                    <a href="#interactive-demo" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition shadow-md hover:shadow-lg inline-flex items-center space-x-1 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="体験シミュレーターデモセクションへスクロール">
+                        <span>デモを試す</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative overflow-hidden bg-gradient-to-b from-indigo-50/50 via-white to-slate-50 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                        <span>第11回インフラデザイン提案</span>
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950 leading-tight">
+                        「名前」がシステムから<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">こぼれ落ちない</span>社会へ。
+                    </h1>
+                    <p class="text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        異体字、外字、ミドルネーム、フリガナの不一致。画面の奥のデータ設計が生む「見えない排除」を解決し、自分の名前の正しい扱いを本人がコントロールするための、新しいパーソナルデータ連携ツール。
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
+                        <a href="#interactive-demo" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-xl shadow-lg shadow-indigo-200 hover:shadow-xl transition-all transform hover:-translate-y-0.5 text-center focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="氏名コードを体験するセクションへ移動">
+                            氏名コードを体験する
+                        </a>
+                        <a href="#problem" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold px-8 py-4 rounded-xl shadow-sm transition text-center focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="課題背景を読む">
+                            課題を知る
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 mt-12 lg:mt-0 relative flex justify-center">
+                    <div class="relative w-80 h-[500px] bg-slate-900 rounded-[40px] p-3 shadow-2xl border-4 border-slate-800">
+                        <div class="w-32 h-4 bg-slate-800 rounded-full absolute top-4 left-1/2 transform -translate-x-1/2 z-20"></div>
+                        <div class="h-full w-full bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 rounded-[32px] p-6 text-white overflow-hidden relative flex flex-col justify-between">
+                            <!-- アプリ内コンテンツ -->
+                            <div class="mt-4 flex justify-between items-center">
+                                <span class="text-xs text-slate-300">SHIMEI CODE APP</span>
+                                <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                            </div>
+                            
+                            <!-- カードイメージ -->
+                            <div class="my-auto space-y-6">
+                                <div class="bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-2xl p-4 shadow-lg border border-indigo-400/30 relative overflow-hidden">
+                                    <div class="absolute -right-8 -bottom-8 w-24 h-24 bg-white/10 rounded-full blur-xl"></div>
+                                    <div class="flex justify-between items-start mb-6">
+                                        <div>
+                                            <p class="text-[10px] text-indigo-100 uppercase tracking-widest">氏名表記プロファイル</p>
+                                            <p class="text-sm font-bold mt-1">氏名コード</p>
+                                        </div>
+                                        <svg class="w-8 h-8 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="text-[10px] text-indigo-200">正式氏名</div>
+                                        <div class="text-base font-bold tracking-wide"><span id="hero-formal-name">髙橋 健太</span> <span id="hero-romaji-area" class="text-xs font-normal opacity-75">(TAKAHASHI KENTA)</span></div>
+                                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden mt-1">
+                                            <div class="w-2/3 h-full bg-white rounded-full"></div>
+                                        </div>
+                                        <p id="hero-approved-count-label" class="text-[11px] text-indigo-200/90 font-medium">登録済み表記数: 2パターン</p>
+                                    </div>
+                                </div>
+
+                                <!-- QRコード部分 -->
+                                <div class="bg-white rounded-2xl p-4 flex flex-col items-center justify-center space-y-2 text-slate-900 shadow-inner">
+                                    <div class="w-28 h-28 bg-slate-100 rounded-lg p-2 flex items-center justify-center">
+                                        <!-- SVGダミーQR -->
+                                        <svg class="w-full h-full text-slate-800" viewBox="0 0 100 100" fill="currentColor" aria-label="デモ体験用QRコードイメージ">
+                                            <path d="M0,0 h30 v10 h-20 v20 h-10 z M70,0 h30 v30 h-10 v-20 h-20 z M0,70 h10 v20 h20 v10 h-30 z M90,90 h-20 v10 h30 v-30 h-10 z M15,15 h10 v10 h-10 z M75,15 h10 v10 h-10 z M15,75 h10 v10 h-10 z" />
+                                            <path d="M35,35 h10 v10 h-10 z M55,35 h10 v10 h-10 z M35,55 h10 v10 h-10 z M55,55 h10 v10 h-10 z" />
+                                            <path d="M45,15 h10 v10 h-10 z M15,45 h10 v10 h-10 z M75,45 h10 v10 h-10 z M45,75 h10 v10 h-10 z" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-[10px] font-bold text-slate-600 tracking-wider">TAP TO SCAN / NFC</p>
+                                </div>
+                            </div>
+                            <p class="text-center text-[10px] text-slate-400 font-medium">※本格運用には、なりすまし防止のため公的個人認証との連携が必要です</p>
+                        </div>
+                    </div>
+                    <!-- 装飾 -->
+                    <div class="absolute -z-10 -bottom-6 -left-6 w-72 h-72 bg-indigo-200 rounded-full filter blur-3xl opacity-50"></div>
+                    <div class="absolute -z-10 -top-6 -right-6 w-72 h-72 bg-violet-200 rounded-full filter blur-3xl opacity-50"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="problem" class="py-20 bg-white border-y border-slate-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+                <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase" lang="en">Background</span>
+                <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">
+                    なぜ「名前」がシステムに載らないのか？
+                </h2>
+                <p class="text-slate-600">
+                    現在の情報システムは、限られた文字の集合と固定的な入力欄でしか名前を扱えません。この「隙間」に名前が落ちる人々に、不利益が集中しています。
+                </p>
+            </div>
+
+            <!-- 課題リスト表 -->
+            <div class="grid md:grid-cols-2 gap-8 items-stretch">
+                <!-- 課題1: 異体字・外字 -->
+                <div class="bg-slate-50 rounded-2xl p-8 border border-slate-100 hover:border-indigo-100 transition flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xl" aria-hidden="true">
+                            高
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">1. 異体字・外字の表記ゆれ</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            自治体システムに存在する「標準環境で表示できない文字（外字）」は約200万字とも言われています。国が「行政事務標準文字（約7万字）」への統一を進めるものの、民間銀行やネット通販等のデータベースとの間には依然として大きな溝があります。
+                        </p>
+                        <!-- grid化して崩れを防ぐ -->
+                        <div class="bg-white rounded-xl p-4 border border-slate-100 space-y-2 text-xs">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-400 font-semibold border-b pb-1.5 border-slate-100">
+                                <div>戸籍</div>
+                                <div>銀行</div>
+                                <div>健康保険</div>
+                                <div>ネット通販</div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono font-bold text-slate-700">
+                                <div class="text-indigo-600">髙橋 (はしご高)</div>
+                                <div>高橋 (常用字)</div>
+                                <div>タカハシ</div>
+                                <div>橋 (文字化け)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-orange-600 mt-4 font-semibold">→ 同一人物の自動判定ができず、手続きが止まる原因に</p>
+                </div>
+
+                <!-- 課題2: 外国ルーツ -->
+                <div class="bg-slate-50 rounded-2xl p-8 border border-slate-100 hover:border-indigo-100 transition flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center font-bold text-xl" aria-hidden="true">
+                            SA
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">2. 外国ルーツの住民の不整合</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            在留カードは原則ローマ字表記ですが、各種手続きに必要なフリガナは、窓口の担当者がその場で作成。ミドルネームを削る、姓名を逆にするなど、システムごとにバラバラの登録が行われています。
+                        </p>
+                        <!-- grid化して崩れを防ぐ -->
+                        <div class="bg-white rounded-xl p-4 border border-slate-100 space-y-2 text-xs">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-400 font-semibold border-b pb-1.5 border-slate-100">
+                                <div>在留カード</div>
+                                <div>健康保険</div>
+                                <div>銀行</div>
+                                <div>年金等</div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono font-bold text-slate-700">
+                                <div class="text-indigo-600">SANTOS MARIA CLARA</div>
+                                <div>サントス マリア</div>
+                                <div>サントス マリアクララ</div>
+                                <div>マリア サントス</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-violet-600 mt-4 font-semibold">→ 給付金の受け取りや公金受取口座の名義照合が失敗する原因に</p>
+                </div>
+            </div>
+
+            <!-- 見えない排除の説明 -->
+            <div class="mt-12 bg-indigo-50 border border-indigo-100 rounded-2xl p-6 md:p-8 flex items-start space-x-4">
+                <div class="p-3 bg-indigo-600 text-white rounded-xl hidden sm:block" aria-hidden="true">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-indigo-950 text-base">これは画面の奥のデータ設計が生む「見えない排除」です</h4>
+                    <p class="text-sm text-indigo-900 leading-relaxed">
+                        「珍しい名字」や「外国のルーツ」を持つこと自体に非はないにもかかわらず、システムの不具合から生じる説明と訂正の手間は、常に本人側へと一方的に押しつけられます。氏名は個人のアイデンティティそのものであり、単なる事務処理として一方向的に削ぎ落とされるべきではありません。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="solution" class="py-20 bg-slate-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+                <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase" lang="en">The Solution</span>
+                <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">
+                    「氏名コード」3つのコア設計
+                </h2>
+                <p class="text-slate-600">
+                    本人があらかじめ承認した多様な表記パターンを「氏名コード」として持ち歩き、手続きの場でシステム側の文字制約に合わせ自動的に最適な表記に変換・出力します。
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- ポイント1: 新規性の書き換え -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold" aria-hidden="true">1</div>
+                    <h3 class="font-bold text-lg text-slate-900">本人が意思決定する</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        異体字の対応表（MJ縮退マップなど）はシステム間の連携用としてすでに存在しますが、本人が自分の名前のために使えるようにはなっていません。氏名コードは、その対応表の使い手を担当者から本人に移す道具です。縮退マップは置き換え先が複数あり判断を要するため、その判断権を本人が持つことに意味があります。
+                    </p>
+                </div>
+                <!-- ポイント2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold" aria-hidden="true">2</div>
+                    <h3 class="font-bold text-lg text-slate-900">説明負担をデータに移す</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        窓口やコールセンターで「なぜ銀行と名前がずれているのか」を何度も口頭説明する負担を解消し、正式表記との対応情報を提示し、機関側の照合を支援します。
+                    </p>
+                </div>
+                <!-- ポイント3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold" aria-hidden="true">3</div>
+                    <h3 class="font-bold text-lg text-slate-900">裏側で正式表記と結合</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        異なるカナ表記や簡略化された漢字であっても、全ては同一の「正式表記（戸籍・住民票・在留カードなどの公的記録に基づく表記）」と結びついているため、異なる表記を同一人物のものとして照合しやすくします。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="interactive-demo" class="py-20 bg-slate-900 text-slate-100 relative">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_45%)]" aria-hidden="true"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            
+            <div class="text-center max-w-3xl mx-auto space-y-4 mb-10">
+                <span class="text-xs font-bold text-indigo-400 tracking-wider uppercase bg-indigo-900/40 px-3 py-1 rounded-full border border-indigo-500/30">体験コーナー</span>
+                <h2 class="text-3xl font-extrabold text-white sm:text-4xl tracking-tight">
+                    氏名コードを体験する
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base">
+                    「手動入力（従来の不整合による手続きの滞り）」と「氏名コード（自動判定と調停）」の違いを体感してください。
+                </p>
+            </div>
+
+            <!-- ステップガイド (Aria-hiddenの除去、読み上げ追加、グリッド数調整) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-4xl mx-auto mb-8 text-center text-xs font-medium" aria-label="氏名コード体験の進行状況">
+                <div id="step-guide-1" class="border-b-2 border-indigo-500 pb-2 text-indigo-300 font-bold">1. 人物を選ぶ</div>
+                <div id="step-guide-2" class="border-b-2 border-slate-700 pb-2 text-slate-500">2. 代替表記の承認</div>
+                <div id="step-guide-3" class="border-b-2 border-slate-700 pb-2 text-slate-500">3. 手続きを選ぶ</div>
+                <div id="step-guide-4" class="border-b-2 border-slate-700 pb-2 text-slate-500">4. 比較して入力</div>
+            </div>
+
+            <!-- メインシミュレーター枠 -->
+            <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- 左側：自分の氏名コード端末（スマホ） -->
+                <div class="lg:col-span-5 bg-slate-800 rounded-3xl p-6 border border-slate-700 flex flex-col justify-between shadow-2xl relative">
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping" aria-hidden="true"></span>
+                                <span class="text-white">ステップ1：人物プロファイル</span>
+                            </h3>
+                            <span class="text-xs bg-slate-900 text-indigo-300 px-2.5 py-0.5 rounded-full border border-indigo-500/20">スマホ・カード</span>
+                        </div>
+
+                        <!-- ペルソナセレクター -->
+                        <div class="space-y-2">
+                            <span class="text-xs text-slate-300 block font-semibold">名前を選択してください：</span>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="selectPersona('takahashi')" id="btn-takahashi" class="py-2 px-1.5 rounded-xl border text-[11px] font-bold transition-all text-left flex flex-col justify-between h-20 bg-indigo-600 border-indigo-400 text-white shadow-lg focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-pressed="true" aria-label="ペルソナ：髙橋健太（異体字を含む氏名）を選択する">
+                                    <span class="opacity-80 text-[9px] block">異体字を含む氏名</span>
+                                    <span class="text-xs font-black truncate mt-1">髙橋 健太</span>
+                                    <span class="text-[8px] bg-indigo-500 text-indigo-100 rounded px-1 self-start mt-1">はしご高</span>
+                                </button>
+                                <button onclick="selectPersona('santos')" id="btn-santos" class="py-2 px-1.5 rounded-xl border text-[11px] font-bold transition-all text-left flex flex-col justify-between h-20 bg-slate-700/60 border-slate-600 text-slate-300 hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-pressed="false" aria-label="ペルソナ：SANTOS MARIA CLARA（外国籍・ミドルネーム不整合）を選択する">
+                                    <span class="opacity-80 text-[9px] block">ミドルネーム不整合</span>
+                                    <span class="text-xs font-black truncate mt-1 text-left w-full">SANTOS M. C.</span>
+                                    <span class="text-[8px] bg-slate-600 text-slate-300 rounded px-1 self-start mt-1">外国ルーツ</span>
+                                </button>
+                                <button onclick="selectPersona('custom')" id="btn-custom" class="py-2 px-1.5 rounded-xl border text-[11px] font-bold transition-all text-left flex flex-col justify-between h-20 bg-slate-700/60 border-slate-600 text-slate-300 hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-pressed="false" aria-label="ペルソナ：任意の名前でカスタム作成するボタン">
+                                    <span class="opacity-80 text-[9px] block">好きな名前を入力</span>
+                                    <span class="text-xs font-black truncate mt-1">カスタム作成</span>
+                                    <span class="text-[8px] bg-slate-600 text-slate-300 rounded px-1 self-start mt-1">新規作成</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-950/80 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-indigo-900 pb-1.5">
+                                <h4 class="text-xs font-bold text-indigo-300 flex items-center space-x-1.5">
+                                    <span class="bg-indigo-500 text-white w-4 h-4 rounded-full text-[9px] flex items-center justify-center font-bold" aria-hidden="true">2</span>
+                                    <span>ステップ2：使用を許可する代替表記を承認・並び替え</span>
+                                </h4>
+                                <span class="text-[10px] text-slate-300">本人の判断による許可と優先順位設定</span>
+                            </div>
+                            <p class="text-[10px] text-slate-300 leading-relaxed">
+                                機械では選べない複数の表記候補が提示されます。あなたが<strong>本人の意思として承認するもの</strong>をチェックし、<strong>▲▼ボタンで優先順位（適合時に優先する順）を設定してください：</strong>
+                            </p>
+                            <!-- 承認選択肢コンテナ（JSでペルソナごとに書き換え） -->
+                            <div id="approval-choices" class="space-y-2 text-xs">
+                                <!-- 初期は高橋さん用 -->
+                            </div>
+                        </div>
+
+                        <!-- プロファイルデータの中身 -->
+                        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700 space-y-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-2">
+                                <span>「氏名コード」保持情報</span>
+                                <span class="text-[10px] text-emerald-400 flex items-center space-x-1 font-bold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+                                    <span>デモ用プロファイル情報</span>
+                                </span>
+                            </div>
+
+                            <!-- 髙橋さんデータ -->
+                            <div id="data-takahashi" class="space-y-3 text-xs sm:text-sm">
+                                <div>
+                                    <span class="text-[10px] text-slate-300 block">正式表記（戸籍・住民票・在留カードなどの公的記録に基づく表記）</span>
+                                    <span class="font-black text-white text-base" id="prof-formal-takahashi">髙橋 健太</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/50">
+                                    <div>
+                                        <span class="text-[10px] text-slate-300 block">基本カナ</span>
+                                        <span class="font-bold text-slate-300" id="prof-kana-takahashi">タカハシ ケンタ</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-300 block">アルファベット</span>
+                                        <span class="font-bold text-slate-300">TAKAHASHI KENTA</span>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800/50">
+                                    <span class="text-[10px] text-slate-300 block mb-1">本人が承認した代替表記</span>
+                                    <div class="flex flex-wrap gap-1" id="approved-badge-list-takahashi">
+                                        <!-- 動的に反映 -->
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800/50">
+                                    <span class="text-[10px] text-slate-300 block mb-1">正式表記へのマッピング（対応情報）</span>
+                                    <ul id="mapping-list-takahashi" class="text-[10px] text-slate-300 space-y-0.5 list-disc pl-3">
+                                        <!-- 動的に反映 -->
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- サントスさんデータ -->
+                            <div id="data-santos" class="space-y-3 text-xs sm:text-sm hidden">
+                                <div>
+                                    <span class="text-[10px] text-slate-300 block">正式表記（戸籍・住民票・在留カードなどの公的記録に基づく表記）</span>
+                                    <span class="font-black text-white text-base">SANTOS MARIA CLARA</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/50">
+                                    <div>
+                                        <span class="text-[10px] text-slate-300 block">本人が登録・承認した基準カナ表記</span>
+                                        <span class="font-bold text-slate-300">サントス マリア クララ</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-300 block">区分構造</span>
+                                        <span class="font-bold text-slate-300">姓: SANTOS / 名: MARIA CLARA</span>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800/50">
+                                    <span class="text-[10px] text-slate-300 block mb-1">本人が承認した代替表記</span>
+                                    <div class="flex flex-wrap gap-1" id="approved-badge-list-santos">
+                                        <!-- 動的に反映 -->
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800/50">
+                                    <span class="text-[10px] text-slate-300 block mb-1">正式表記へのマッピング（対応情報）</span>
+                                    <ul id="mapping-list-santos" class="text-[10px] text-slate-300 space-y-0.5 list-disc pl-3">
+                                        <!-- 動的に反映 -->
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- カスタム作成データ -->
+                            <div id="data-custom" class="space-y-3 text-xs hidden">
+                                <p class="text-[10px] text-slate-300 mb-2">※この『𠮷』が環境によって表示できない、あるいは□に化けているなら、それこそがこのページの扱っている問題そのものです。</p>
+                                <div class="space-y-2">
+                                    <div>
+                                        <label for="cust-formal" class="text-[10px] text-slate-300 block font-semibold">正式氏名（難漢字や記号付き名）</label>
+                                        <input type="text" id="cust-formal" value="𠮷田 紗弥佳" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none font-bold">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label for="cust-kana" class="text-[10px] text-slate-300 block font-semibold">フリガナ（ヨミ）</label>
+                                            <input type="text" id="cust-kana" value="ヨシダ サヤカ" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none font-bold">
+                                        </div>
+                                        <div>
+                                            <label for="cust-alt1" class="text-[10px] text-slate-300 block font-semibold">JIS代替承認文字</label>
+                                            <input type="text" id="cust-alt1" value="吉田 紗弥佳" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none font-bold">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label for="cust-manual-sei" class="text-[10px] text-slate-300 block font-semibold">従来入力で姓欄に入る表記</label>
+                                            <input type="text" id="cust-manual-sei" value="𠮷田" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none font-bold">
+                                        </div>
+                                        <div>
+                                            <label for="cust-manual-mei" class="text-[10px] text-slate-300 block font-semibold">従来入力で名欄に入る表記</label>
+                                            <input type="text" id="cust-manual-mei" value="紗弥佳" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none font-bold">
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 多様な氏名要素向けカスタム分割指定（姓欄・名欄指定） -->
+                                    <div class="bg-slate-950 p-2.5 rounded border border-slate-700 space-y-2">
+                                        <span class="text-[9px] text-indigo-300 block font-bold">姓欄・名欄への分割配置の指定と承認</span>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label for="cust-split-sei" class="text-[9px] text-slate-300 block">銀行の姓欄へ入れる承認済み表記</label>
+                                                <input type="text" id="cust-split-sei" value="吉田" class="w-full bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-white text-[11px] font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none">
+                                            </div>
+                                            <div>
+                                                <label for="cust-split-mei" class="text-[9px] text-slate-300 block">銀行の名欄へ入れる承認済み表記</label>
+                                                <input type="text" id="cust-split-mei" value="紗弥佳" class="w-full bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-white text-[11px] font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label for="cust-split-kana-sei" class="text-[9px] text-slate-300 block">ヨミ（姓）</label>
+                                                <input type="text" id="cust-split-kana-sei" value="ヨシダ" class="w-full bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-white text-[11px] font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none">
+                                            </div>
+                                            <div>
+                                                <label for="cust-split-kana-mei" class="text-[9px] text-slate-300 block">ヨミ（名）</label>
+                                                <input type="text" id="cust-split-kana-mei" value="サヤカ" class="w-full bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-white text-[11px] font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button onclick="updateCustomProfile()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="入力したカスタムプロファイル情報を確定保存する">
+                                        情報を端末カードに登録
+                                    </button>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800/50 mt-2">
+                                    <span class="text-[10px] text-slate-300 block mb-1">本人が承認した代替表記</span>
+                                    <div class="flex flex-wrap gap-1" id="approved-badge-list-custom">
+                                        <!-- 動的に反映 -->
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800/50">
+                                    <span class="text-[10px] text-slate-300 block mb-1">正式表記へのマッピング（対応情報）</span>
+                                    <ul id="custom-alt-list" class="text-[10px] text-slate-300 space-y-0.5 list-disc pl-3">
+                                        <!-- 動的に反映 -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- スキャンデバイス波紋エフェクト -->
+                    <div class="mt-4 p-4 bg-slate-900 rounded-2xl border border-slate-700 text-center relative overflow-hidden">
+                        <div id="scan-signal-wave" class="absolute inset-0 bg-indigo-500/10 rounded-full scale-0 opacity-0" aria-hidden="true"></div>
+                        <div class="relative z-10 flex flex-col items-center space-y-2">
+                            <span class="text-xs font-bold text-slate-300">体験シミュレーション端末</span>
+                            <div class="text-[10px] text-slate-300">※カード情報をNFCまたはQRで読み取り、調停処理を再現します。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：手続き先のフォーム & 実感比較モジュール -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 text-slate-800 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+                    
+                    <div class="space-y-6">
+                        <!-- ステップ3ヘッダー -->
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-4 gap-2">
+                            <div>
+                                <h3 class="font-black text-slate-900 text-base sm:text-lg flex items-center space-x-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold flex items-center justify-center" aria-hidden="true">3</span>
+                                    <span>ステップ3：手続き先を選ぶ</span>
+                                </h3>
+                                <p class="text-[10px] text-slate-500">システム制約の異なる2つのフォーム</p>
+                            </div>
+                            
+                            <!-- フォーム種類選択タブ -->
+                            <div class="flex bg-slate-100 p-1 rounded-xl" role="tablist">
+                                <button onclick="switchForm('bank')" id="form-tab-bank" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" role="tab" aria-selected="true" aria-controls="form-bank-area" aria-label="サクラ銀行（デモ用の架空システム）のフォームを表示する">
+                                    🏦 銀行口座開設
+                                </button>
+                                <button onclick="switchForm('gov')" id="form-tab-gov" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" role="tab" aria-selected="false" aria-controls="form-gov-area" aria-label="行政一時給付金申請（デモ用の架空システム）のフォームを表示する">
+                                    🏛️ 行政給付金申請
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 銀行口座フォーム -->
+                        <div id="form-bank-area" class="space-y-4" role="tabpanel">
+                            <!-- システム側の制約カード -->
+                            <div class="bg-indigo-50 border border-indigo-100 p-3.5 rounded-2xl text-xs space-y-2">
+                                <div class="font-extrabold text-indigo-950 flex items-center space-x-1">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-600" aria-hidden="true"></span>
+                                    <span>窓口・システムの規格制限 (サクラ銀行：デモ用の架空システム)</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-slate-600 text-[11px]">
+                                    <div class="bg-white/80 p-2 rounded-lg border border-indigo-100">
+                                        <span class="block text-[9px] text-slate-500">使える文字</span>
+                                        <strong class="text-slate-700">JIS X 0208（第1・第2水準）</strong>
+                                    </div>
+                                    <div class="bg-white/80 p-2 rounded-lg border border-indigo-100">
+                                        <span class="block text-[9px] text-slate-500">文字種制限</span>
+                                        <strong class="text-slate-700">漢字・カタカナのみ（ラテン文字不可）</strong>
+                                    </div>
+                                    <div class="bg-white/80 p-2 rounded-lg border border-indigo-100">
+                                        <span class="block text-[9px] text-slate-500">フリガナ形式</span>
+                                        <strong class="text-slate-700">全角カタカナ・スペース不可</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- フォーム本体 -->
+                            <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-100 space-y-3 relative">
+                                <div class="text-xs font-extrabold text-slate-500 tracking-wider">ONLINE APPLICATION FORM</div>
+                                
+                                <div class="space-y-3">
+                                    <div>
+                                        <label for="bank-input-sei" class="text-xs font-bold text-slate-700 block mb-1">
+                                            お名前 姓
+                                            <span class="text-[9px] text-rose-600 font-normal">※JIS第一・第二水準のみ、英字不可</span>
+                                        </label>
+                                        <input type="text" id="bank-input-sei" placeholder="姓 (例: 高橋)" readonly class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-all" aria-describedby="bank-sei-err-text">
+                                        <p id="bank-sei-err-text" class="text-[10px] text-rose-600 font-bold mt-1 hidden" role="alert"></p>
+                                    </div>
+                                    <div>
+                                        <label for="bank-input-mei" class="text-xs font-bold text-slate-700 block mb-1">
+                                            お名前 名
+                                            <span class="text-[9px] text-rose-600 font-normal">※ミドルネーム・スペース不可</span>
+                                        </label>
+                                        <input type="text" id="bank-input-mei" placeholder="名 (例: 健太)" readonly class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-all" aria-describedby="bank-mei-err-text">
+                                        <p id="bank-mei-err-text" class="text-[10px] text-rose-600 font-bold mt-1 hidden" role="alert"></p>
+                                    </div>
+                                    <div>
+                                        <label for="bank-input-kana" class="text-xs font-bold text-slate-700 block mb-1">フリガナ (全角カタカナ・スペース不可)</label>
+                                        <input type="text" id="bank-input-kana" placeholder="タカハシケンタ" readonly class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-all" aria-describedby="bank-kana-err-text">
+                                        <p id="bank-kana-err-text" class="text-[10px] text-rose-600 font-bold mt-1 hidden" role="alert"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 行政給付金フォーム -->
+                        <div id="form-gov-area" class="space-y-4 hidden" role="tabpanel">
+                            <!-- システム側の制約カード -->
+                            <div class="bg-amber-50 border border-amber-100 p-3.5 rounded-2xl text-xs space-y-2">
+                                <div class="font-extrabold text-amber-950 flex items-center space-x-1">
+                                    <span class="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true"></span>
+                                    <span>窓口・システムの規格制限 (特別一時給付金窓口：デモ用の架空システム)</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-slate-600 text-[11px]">
+                                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
+                                        <span class="block text-[9px] text-slate-500">使える文字</span>
+                                        <strong class="text-slate-700">行政事務標準文字（約7万字）の範囲</strong>
+                                    </div>
+                                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
+                                        <span class="block text-[9px] text-slate-500">ミドルネーム項目</span>
+                                        <strong class="text-rose-600 font-bold">なし (「名」欄に統合)</strong>
+                                    </div>
+                                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
+                                        <span class="block text-[9px] text-slate-500">照合データ</span>
+                                        <strong class="text-slate-700">登録済みの区切り形式に一致</strong>
+                                    </div>
+                                </div>
+                                <div class="text-[10px] text-slate-500 border-t border-amber-200/50 pt-1">
+                                    ※このフォームは正式表記をそのまま使うため、代替表記の承認を必要としません
+                                </div>
+                            </div>
+
+                            <!-- フォーム -->
+                            <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-100 space-y-3 relative">
+                                <div class="text-xs font-extrabold text-slate-500 tracking-wider">OFFICIAL APPLICATION FORM</div>
+                                
+                                <div class="space-y-3">
+                                    <div>
+                                        <label for="gov-input-name" class="text-xs font-bold text-slate-700 block mb-1">
+                                            申請者氏名 (戸籍・在留カードの正式表記)
+                                        </label>
+                                        <input type="text" id="gov-input-name" placeholder="正式氏名" readonly class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-all" aria-describedby="gov-name-err-text">
+                                        <p id="gov-name-err-text" class="text-[10px] text-rose-600 font-bold mt-1 hidden" role="alert"></p>
+                                    </div>
+                                    <div>
+                                        <label for="gov-input-kana" class="text-xs font-bold text-slate-700 block mb-1">カタカナフリガナ (登録済みの区切り形式に一致)</label>
+                                        <input type="text" id="gov-input-kana" placeholder="フリガナ" readonly class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-all" aria-describedby="gov-kana-err-text">
+                                        <p id="gov-kana-err-text" class="text-[10px] text-rose-600 font-bold mt-1 hidden" role="alert"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 窓口での確認画面の再現カード -->
+                        <div id="verification-card" class="bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-4 hidden">
+                            <h4 class="font-bold text-indigo-950 text-xs tracking-wider flex items-center space-x-1 mb-2">
+                                <span class="bg-indigo-600 text-white px-1.5 py-0.5 rounded text-[9px]" aria-hidden="true">窓口確認画面</span>
+                                <span>【氏名コード照合判定】</span>
+                            </h4>
+                            <div class="grid grid-cols-2 gap-4 text-xs">
+                                <div>
+                                    <span class="text-[10px] text-slate-600 block">システム上の入力表記</span>
+                                    <span id="verify-system-name" class="font-bold text-slate-900 text-sm">--</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-600 block">正式表記（対応関係の照合支援）</span>
+                                    <span id="verify-official-name" class="font-bold text-slate-900 text-sm flex items-center space-x-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                        <span id="verify-official-text">--</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-indigo-900/80 mt-2 border-t border-indigo-200/50 pt-1.5 leading-relaxed">
+                                ※システム側の文字規格制限に対応するための表記ゆれです。正式表記との対応情報を併せて提示し、機関側の照合を支援しているため、この対応情報を、機関側の照合判断に利用できる想定です。
+                            </p>
+                        </div>
+
+                        <!-- 未承認時エラーアラalertカード (IDを quick-approve-btn に付与してフォーカス制御) -->
+                        <div id="no-approval-card" class="bg-rose-50 border border-rose-200 rounded-2xl p-4 hidden space-y-3">
+                            <div class="flex items-start space-x-2.5">
+                                <span class="text-rose-600 text-lg" aria-hidden="true">⚠️</span>
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-rose-950 text-xs">代替表記の不承認警告</h4>
+                                    <p class="text-[11px] text-rose-900 leading-relaxed">
+                                        本人が承認した代替表記の中に、このシステムの制約を満たすものがありません。<strong>窓口担当者が勝手に文字を置き換えることはできません。</strong>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="bg-white/80 p-2.5 rounded-xl border border-rose-200 text-xs flex justify-between items-center">
+                                <span class="text-[10px] text-slate-600">システムが必要とする要件：<span id="missing-req-label" class="font-bold text-slate-800"></span></span>
+                                <button id="quick-approve-btn" onclick="quickApproveAndFill()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="この制約に適合する代替表記をここで新たに承認して自動入力する">
+                                    ここで承認して適用
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 比較アクション操作エリア -->
+                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                            <span class="text-xs font-bold text-slate-600 block">ステップ4：従来入力と氏名コード入力を比較する</span>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- 従来の入力を再現する（旧手動エラーボタン） -->
+                                <button onclick="triggerManualError()" class="py-3 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-bold text-xs flex flex-col items-center justify-center space-y-1 transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="従来の入力を再現してみる">
+                                    <span class="text-sm font-black">❌ 従来の入力を再現する</span>
+                                    <span class="text-[9px] font-medium opacity-80">規格の差異による不整合が再現されます</span>
+                                </button>
+
+                                <!-- 氏名コードボタン（解決体験） -->
+                                <button onclick="scanShimeiCode()" class="py-3 px-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl font-bold text-xs flex flex-col items-center justify-center space-y-1 transition-all shadow-lg shadow-indigo-100 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" aria-label="氏名コードで自動入力する">
+                                    <span class="text-sm font-black flex items-center space-x-1">
+                                        <span>✨ 氏名コードで自動入力</span>
+                                    </span>
+                                    <span class="text-[9px] text-indigo-100 font-medium">システム制約を自動判定、調停を完了させます</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- デモ解説アシスタント -->
+                    <div class="mt-4 border-t border-slate-100 pt-4">
+                        <div class="bg-indigo-950 text-indigo-100 rounded-2xl p-4 space-y-2">
+                            <div class="flex items-center space-x-2 text-xs border-b border-indigo-900 pb-1.5 font-bold">
+                                <span class="bg-indigo-600 px-1.5 py-0.5 rounded text-[10px]" aria-hidden="true">解説アシスタント</span>
+                                <span id="assistant-title" class="text-indigo-300">操作待機中</span>
+                            </div>
+                            <p id="assistant-text" class="text-xs text-slate-300 leading-relaxed" aria-live="polite">
+                                上の「❌ 従来の入力を再現する」を押して、この氏名が今のWEBフォームでどれほど多くの不整合を引き起こすか見てみましょう。
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- システムの処理ログ -->
+            <div class="mt-8 bg-slate-950 rounded-2xl p-4 border border-slate-800 max-w-4xl mx-auto space-y-1">
+                <div class="flex justify-between items-center text-slate-500 text-[10px] border-b border-slate-900 pb-1" aria-hidden="true">
+                    <span class="font-bold tracking-wider">SYSTEM MATCHING LOG</span>
+                    <span>自動調停エンジンの記録</span>
+                </div>
+                <div class="h-32 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1" id="log-box" aria-live="polite">
+                    <div class="text-indigo-400">[SYSTEM] 待機状態。人物プロファイルを選択してデモを始めてください。</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 承認ダイアログ（モーダル：alert/confirm排除遵守のための独自デザイン） -->
+    <div id="approve-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 hidden px-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-slate-800">
+            <h3 id="modal-title" class="font-bold text-lg text-slate-900">代替表記の追加承認</h3>
+            <p id="modal-body-text" class="text-sm text-slate-600 leading-relaxed">
+                この代替表記を、今後この種類の手続きで使用する表記として承認しますか？
+            </p>
+            <div class="flex space-x-3 justify-end pt-2">
+                <button id="modal-cancel-btn" onclick="closeApproveModal(false)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-semibold rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition">
+                    承認しない
+                </button>
+                <button id="modal-confirm-btn" onclick="closeApproveModal(true)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition">
+                    承認する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 利用者視点の3ステップ図（How it works の手前に追加） -->
+    <section class="py-16 bg-white border-t border-slate-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">User Flow</span>
+                <h2 class="text-2xl font-bold text-slate-900 sm:text-3xl">利用者のシンプルな3ステップ</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 relative text-center">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 flex flex-col items-center space-y-3 relative">
+                    <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center text-lg font-black shadow-md shadow-indigo-100">1</div>
+                    <h3 class="font-bold text-slate-900">① もちあるく</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">スマホまたはカードに、本人が承認した表記の一式を保存します。</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 flex flex-col items-center space-y-3 relative">
+                    <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center text-lg font-black shadow-md shadow-indigo-100">2</div>
+                    <h3 class="font-bold text-slate-900">② よみとる</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">手続きのフォームや窓口でQR／NFCをかざします。</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 flex flex-col items-center space-y-3 relative">
+                    <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center text-lg font-black shadow-md shadow-indigo-100">3</div>
+                    <h3 class="font-bold text-slate-900">③ ただしく入る</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">入力欄の制約に合わせて自動入力。正式表記との対応も記録に残ります。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 氏名コードの中に何が入っているか（三層構造図） -->
+    <section class="py-12 bg-slate-50 border-t border-slate-100">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-md">
+                <h3 class="text-xl font-bold text-slate-900 text-center mb-8">氏名コードに内包される三層構造</h3>
+                
+                <div class="space-y-6 relative">
+                    <!-- 第1層 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">1</span>
+                            <span class="text-sm font-bold text-slate-900">正式表記</span>
+                        </div>
+                        <p class="text-xs text-slate-600 sm:text-right">戸籍、住民票、在留カードなどの公的記録に基づく表記</p>
+                    </div>
+
+                    <div class="flex justify-center -my-2" aria-hidden="true">
+                        <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 13l-7 7-7-7"></path></svg>
+                    </div>
+
+                    <!-- 第2層 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">2</span>
+                            <span class="text-sm font-bold text-slate-900">本人があらかじめ承認した代替表記</span>
+                        </div>
+                        <p class="text-xs text-slate-600 sm:text-right">文字規格などのシステム制限への対応表記</p>
+                    </div>
+
+                    <div class="flex justify-center -my-2" aria-hidden="true">
+                        <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 13l-7 7-7-7"></path></svg>
+                    </div>
+
+                    <!-- 第3層 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">3</span>
+                            <span class="text-sm font-bold text-slate-900">読み仮名・対応関係情報</span>
+                        </div>
+                        <p class="text-xs text-slate-600 sm:text-right">読み仮名と、各代替表記が正式表記のどの部分に対応するかという情報</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 裏側プロセス詳細 -->
+    <section id="mechanism" class="py-20 bg-white border-t border-slate-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+                <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase" lang="en">How it works</span>
+                <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">
+                    裏側で何が起きているのか？
+                </h2>
+                <p class="text-slate-600">
+                    氏名コードを読み取った瞬間、システム要件の「判定」と、あらかじめ本人が承認した「対応マップ（プロファイル）」による自動調停が行われます。
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-indigo-600" lang="en">PROCESS 01</div>
+                        <h3 class="text-xl font-bold text-slate-900">システム制約の自動取得</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            読み取りフォーム側から、入力欄の要件データ（例：文字制限、JIS X 0208適用要、ミドルネーム欄有無など）が氏名コード側に伝達されます。
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-indigo-600" lang="en">PROCESS 02</div>
+                        <h3 class="text-xl font-bold text-slate-900">事前承認された代替候補の割り当て</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            氏名コードは、取得した要件を満たし、かつ「本人が事前承認した代替表記」をマッチングします。本人の判断に基づき、不要な字形書き換えや省略を防ぎます。
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-indigo-600" lang="en">PROCESS 03</div>
+                        <h3 class="text-xl font-bold text-slate-900">対応レコードの提示と伝達</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            本人が承認した代替表記と、それが正式表記のどの部分に対応するかという情報を併せて提示します。これにより、機関側の照合を支援します。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 flex flex-col justify-center items-center shadow-sm">
+                    <div class="w-full space-y-4">
+                        <h4 class="font-bold text-sm text-slate-800 text-center">氏名マッピング・シミュレーション図</h4>
+                        <!-- SVGダイヤグラム -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3" aria-hidden="true">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold px-2 py-1 bg-indigo-100 text-indigo-700 rounded">1. 正式表記</span>
+                                <span class="text-xs font-bold px-2 py-1 bg-indigo-50 text-indigo-600 rounded">𠮷田</span>
+                            </div>
+                            <div class="flex justify-center">
+                                <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 13l-7 7-7-7m14-6l-7 7-7-7"></path></svg>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold px-2 py-1 bg-amber-100 text-amber-700 rounded">2. 本人承認マップ</span>
+                                <div class="text-right">
+                                    <span class="text-[10px] block text-slate-400">変換ルール</span>
+                                    <span class="text-xs font-bold text-slate-600">JIS標準字：吉田</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-center">
+                                <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 13l-7 7-7-7m14-6l-7 7-7-7"></path></svg>
+                            </div>
+                            <div class="flex items-center justify-between border-t pt-3">
+                                <span class="text-xs font-bold px-2 py-1 bg-emerald-100 text-emerald-700 rounded">3. 出力先フォーム</span>
+                                <span class="text-xs font-bold text-emerald-600 font-mono">吉田 (調停入力完了)</span>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-600 leading-relaxed text-center">
+                            ※この対応情報を機関間で共有できれば、口座名義などの照合失敗を減らせる可能性があります。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 社会的意義 -->
+    <section id="impact" class="py-20 bg-white border-t border-slate-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+            <div class="max-w-3xl mx-auto space-y-4">
+                <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase" lang="en">Social Impact</span>
+                <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">
+                    インクルーシブな社会に向けた新しいツール
+                </h2>
+                <p class="text-slate-600 leading-relaxed">
+                    行政主導による「文字コードの統一」だけでは、民間を含む無数のシステム間のズレを解決できません。氏名コードは、システムという強者に個人の名前を無理やり合わせるのではなく、<strong>個人のアイデンティティとシステムの要請を中立的に仲介するツール</strong>です。
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 text-left">
+                <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-lg">個人の尊厳を守る</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        「髙」が「高」、「𠮷」が「吉」になるのはシステム的な都合であり、本人のアイデンティティとしての名前は変わりません。本人の意志で「代用表記の決定」を行えるようにすることは、名前という最もパーソナルな尊厳を守ることにつながります。
+                    </p>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-lg">窓口と手続きをすべての人に平等に</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        外国ルーツの住民や、特殊な名字を持つ人々だけが、各種手続きでミドルネームの削り方を説明させられたり、長い時間を待たされる「見えないペナルティ」から解放されます。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 前提条件と限界 -->
+    <section id="limitations" class="py-20 bg-slate-50 border-t border-slate-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase" lang="en">Scope & Limitations</span>
+                <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">
+                    「氏名コード」の前提条件と技術的限界
+                </h2>
+                <p class="text-slate-600 leading-relaxed">
+                    本ツールは社会課題に対する解決を提示しますが、本格的な社会実装と普及に向けてはいくつかの前提条件とクリアすべき限界が存在します。
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- プロトタイプで表現していること -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 space-y-3 shadow-sm">
+                    <h4 class="font-bold text-slate-900 text-base">このプロトタイプで現在表現していること</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        システム固有の文字制約・フリガナ制限を「氏名コード」が自動で読み取り、本人があらかじめ承認した表記候補群から最適なものをマッチングして入力欄へ出力する仕組み、およびエラー発生時の挙動の可視化。
+                    </p>
+                </div>
+                <!-- 社会実装時に必要となること -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 space-y-3 shadow-sm">
+                    <h4 class="font-bold text-slate-900 text-base">社会実装時に必要となる要件</h4>
+                    <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                        <li><strong>公的個人認証：</strong>なりすましを防ぐため、格納データの真正性と改ざん防止を担保する仕組み。</li>
+                        <li><strong>受取側システムの共通仕様：</strong>入力要件（文字制限やフリガナ形式等）を機械可読な形で事前に提示・申告する仕組みの標準化と普及。</li>
+                        <li><strong>民間との長期永続：</strong>行政内部で文字統一が済んでも残る民間サービスとのズレを中立的に仲介し続けること。</li>
+                        <li><strong>本人コントロール機能：</strong>格納されているプロファイルに対する本人による承認取消・更新機能の整備。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-lg">
+                    氏
+                </div>
+                <span class="font-bold text-xl text-white">氏名コード (Shimei Code)</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                本ページは、デジタル社会における氏名表記の課題に対する提案「氏名コード」を紹介し、その機能と可能性を誰もが体験できるよう設計されたシミュレーションデモページです。
+            </p>
+            <div class="text-xs text-slate-500">
+                &copy; 2026 駒場情報演習・インクルーシブデザイン提案プロトタイプ
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ペルソナとフォームの状態
+        let currentPersona = 'takahashi';
+        let currentForm = 'bank';
+
+        // 独自承認ダイアログ用のコールバック退避
+        let modalConfirmCallback = null;
+
+        // 文字検査用の共通ヘルパー関数
+        function isOutsideJis0208(str) {
+            // 簡易的にJIS X 0208外の漢字やサロゲートペア（𠮷など）、および特筆すべき外字「髙」を検知
+            const extRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|髙|﨑|𠮷/g;
+            return extRegex.test(str);
+        }
+
+        function hasLatin(str) {
+            return /[A-Za-z]/.test(str);
+        }
+
+        function hasSpace(str) {
+            return /[\s　]/.test(str);
+        }
+
+        // ペルソナごとの詳細データ定義（JIS外文字・ラテン文字・スペース検出に適合した探索配列を完全保持）
+        const personaData = {
+            takahashi: {
+                formalName: "髙橋 健太",
+                kana: "タカハシ ケンタ",
+                // 手動入力エラー時のデータ
+                errBankSei: "髙橋", 
+                errBankMei: "健太",
+                errBankKana: "タカハシ ケンタ",
+                errGovName: "高橋 健太",
+                errGovKana: "タカハシケンタ",
+                // 承認候補リスト
+                alternatives: [
+                    {
+                        id: "allowStandard",
+                        label: "高橋 健太（JIS X 0208 の常用字体）",
+                        sei: "高橋",
+                        mei: "健太",
+                        kana: "タカハシケンタ",
+                        hasOutsideJis: false,
+                        hasLatin: false,
+                        hasSpace: false
+                    },
+                    {
+                        id: "allowRaw",
+                        label: "髙橋 健太（外字のまま送る／多くのシステムで文字化けする）",
+                        sei: "髙橋",
+                        mei: "健太",
+                        kana: "タカハシケンタ",
+                        hasOutsideJis: true,
+                        hasLatin: false,
+                        hasSpace: false
+                    }
+                ],
+                // エラー文言定義
+                errBankSeiMsg: "JIS X 0208規格の範囲外の文字（髙）が含まれています。",
+                errBankMeiMsg: "", // 正常
+                errBankKanaMsg: "フリガナに空白（スペース）が含まれています。",
+                errGovNameMsg: "正式名『髙橋』と異なる文字『高橋』で入力されているため、住民票情報と一致しません。",
+                errGovKanaMsg: "登録済みの区切り形式（姓名間スペース）がありません。",
+                
+                altNameGovName: "髙橋 健太",
+                altNameGovKana: "タカハシ ケンタ"
+            },
+            santos: {
+                formalName: "SANTOS MARIA CLARA",
+                kana: "サントス マリア クララ",
+                errBankSei: "SANTOS",
+                errBankMei: "MARIA CLARA",
+                errBankKana: "サントス マリア クララ",
+                errGovName: "サントス マリア",
+                errGovKana: "サントスマリアクララ",
+                // 承認候補リスト
+                alternatives: [
+                    {
+                        id: "allowOmit",
+                        label: "サントス マリア（ミドルネーム省略）",
+                        sei: "サントス",
+                        mei: "マリア",
+                        kana: "サントスマリア",
+                        hasOutsideJis: false,
+                        hasLatin: false,
+                        hasSpace: false
+                    },
+                    {
+                        id: "allowCombine",
+                        label: "サントス マリアクララ（名と連結する）",
+                        sei: "サントス",
+                        mei: "マリアクララ",
+                        kana: "サントスマリアクララ",
+                        hasOutsideJis: false,
+                        hasLatin: false,
+                        hasSpace: false
+                    },
+                    {
+                        id: "allowInitial",
+                        label: "SANTOS MARIA C.（イニシャル化）",
+                        sei: "SANTOS",
+                        mei: "MARIA C.",
+                        kana: "サントスマリアシー",
+                        hasOutsideJis: false,
+                        hasLatin: true,
+                        hasSpace: true
+                    }
+                ],
+                // エラー文言定義
+                errBankSeiMsg: "銀行システムで制限されているラテン文字（英字）が含まれています。",
+                errBankMeiMsg: "ラテン文字および空白は名欄に使用できません。",
+                errBankKanaMsg: "フリガナに空白（スペース）が含まれています。",
+                errGovNameMsg: "在留カードおよび住民票の正式表記（SANTOS MARIA CLARA）と一致しません。",
+                errGovKanaMsg: "登録済みの区切り形式（姓名間スペース）がありません。",
+                
+                altNameGovName: "SANTOS MARIA CLARA",
+                altNameGovKana: "サントス マリア クララ"
+            },
+            custom: {
+                formalName: "𠮷田 紗弥佳",
+                kana: "ヨシダ サヤカ",
+                errBankSei: "𠮷田", 
+                errBankMei: "紗弥佳",
+                errBankKana: "ヨシダ サヤカ",
+                errGovName: "吉田 紗弥佳", 
+                errGovKana: "ヨシダサヤカ",
+                // 承認候補リスト
+                alternatives: [
+                    {
+                        id: "allowStandard",
+                        label: "吉田 紗弥佳（JIS標準置換）",
+                        sei: "吉田",
+                        mei: "紗弥佳",
+                        kana: "ヨシダサヤカ",
+                        hasOutsideJis: false,
+                        hasLatin: false,
+                        hasSpace: false
+                    }
+                ],
+                // エラー理由
+                errBankSeiMsg: "JIS X 0208規格に適合しない文字、または制限文字が含まれています。",
+                errBankMeiMsg: "",
+                errBankKanaMsg: "フリガナに不要な空白（スペース）が含まれています。",
+                errGovNameMsg: "正式名『𠮷田』と異なる文字『吉田』で入力されているため、住民票情報と一致しません。",
+                errGovKanaMsg: "登録済みの区切り形式（姓名間スペース）がありません。",
+                
+                altNameGovName: "𠮷田 紗弥佳",
+                altNameGovKana: "ヨシダ サヤカ"
+            }
+        };
+
+        // ユーザーの承認状態（初期チェック状態）
+        const userApprovedStates = {
+            takahashi: {
+                allowStandard: true, // デフォルトで高橋を許可
+                allowRaw: false
+            },
+            santos: {
+                allowOmit: false, // ミドルネーム省略
+                allowCombine: true, // 名連結
+                allowInitial: false // イニシャル
+            },
+            custom: {
+                allowStandard: true
+            }
+        };
+
+        // 安全なログ書き出し（XSS防止。ユーザー入力値を確実にエスケープするための createElement 手法）
+        function safeAppendLog(text, colorClass = "text-slate-300") {
+            const logBox = document.getElementById('log-box');
+            const div = document.createElement('div');
+            div.className = colorClass;
+            div.textContent = text;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // 承認チェックボックスの表示生成（▲▼優先順位並べ替え機能付き）
+        function renderApprovalUI() {
+            const container = document.getElementById('approval-choices');
+            container.innerHTML = "";
+
+            const p = personaData[currentPersona];
+            p.alternatives.forEach((alt, idx) => {
+                const checked = userApprovedStates[currentPersona][alt.id] || false;
+                
+                // 行コンテナ
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between py-1.5 border-b border-indigo-900/40 last:border-b-0 gap-2";
+
+                // チェックボックスとラベル
+                const labelWrapper = document.createElement('label');
+                labelWrapper.className = "flex items-center space-x-2 cursor-pointer text-slate-300 hover:text-white flex-1 min-w-0";
+                
+                const cb = document.createElement('input');
+                cb.type = "checkbox";
+                cb.id = alt.id;
+                cb.checked = checked;
+                cb.className = "rounded text-indigo-600 bg-slate-800 border-slate-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
+                cb.addEventListener('change', function(e) {
+                    userApprovedStates[currentPersona][alt.id] = e.target.checked;
+                    updateApprovedBadgeList();
+                    clearFormFields(); // 承認が変わったためクリア
+                    updateStepGuide(2);
+                });
+
+                const span = document.createElement('span');
+                span.textContent = alt.label;
+                span.className = "text-xs select-none truncate";
+
+                labelWrapper.appendChild(cb);
+                labelWrapper.appendChild(span);
+                row.appendChild(labelWrapper);
+
+                // 並べ替えボタンコンテナ
+                const btnContainer = document.createElement('div');
+                btnContainer.className = "flex space-x-1 shrink-0";
+
+                // ▲ボタン
+                const upBtn = document.createElement('button');
+                upBtn.type = "button";
+                upBtn.innerHTML = "▲";
+                upBtn.className = "px-1.5 py-0.5 text-[9px] bg-slate-700 hover:bg-slate-600 rounded text-slate-300 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:opacity-20 disabled:pointer-events-none";
+                upBtn.setAttribute("aria-label", `「${alt.label}」の優先順位を上げる`);
+                upBtn.disabled = idx === 0;
+                upBtn.addEventListener('click', function() {
+                    swapAlternatives(idx, idx - 1);
+                });
+
+                // ▼ボタン
+                const downBtn = document.createElement('button');
+                downBtn.type = "button";
+                downBtn.innerHTML = "▼";
+                downBtn.className = "px-1.5 py-0.5 text-[9px] bg-slate-700 hover:bg-slate-600 rounded text-slate-300 transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:opacity-20 disabled:pointer-events-none";
+                downBtn.setAttribute("aria-label", `「${alt.label}」の優先順位を下げる`);
+                downBtn.disabled = idx === p.alternatives.length - 1;
+                downBtn.addEventListener('click', function() {
+                    swapAlternatives(idx, idx + 1);
+                });
+
+                btnContainer.appendChild(upBtn);
+                btnContainer.appendChild(downBtn);
+                row.appendChild(btnContainer);
+
+                container.appendChild(row);
+            });
+            updateApprovedBadgeList();
+        }
+
+        // 代替表記の並び順（優先順位）入れ替え
+        function swapAlternatives(fromIdx, toIdx) {
+            const p = personaData[currentPersona];
+            const temp = p.alternatives[fromIdx];
+            p.alternatives[fromIdx] = p.alternatives[toIdx];
+            p.alternatives[toIdx] = temp;
+
+            renderApprovalUI();
+            clearFormFields();
+            updateStepGuide(2);
+        }
+
+        // 承認されたバッジリストと三層対応表示の動的更新
+        function updateApprovedBadgeList() {
+            const badgeContainerTakahashi = document.getElementById('approved-badge-list-takahashi');
+            const mappingListTakahashi = document.getElementById('mapping-list-takahashi');
+            const badgeContainerSantos = document.getElementById('approved-badge-list-santos');
+            const mappingListSantos = document.getElementById('mapping-list-santos');
+            const badgeContainerCustom = document.getElementById('approved-badge-list-custom');
+            const mappingListCustom = document.getElementById('custom-alt-list');
+
+            badgeContainerTakahashi.innerHTML = "";
+            mappingListTakahashi.innerHTML = "";
+            badgeContainerSantos.innerHTML = "";
+            mappingListSantos.innerHTML = "";
+            badgeContainerCustom.innerHTML = "";
+            mappingListCustom.innerHTML = "";
+
+            let count = 0;
+
+            const p = personaData[currentPersona];
+            p.alternatives.forEach(alt => {
+                const isApproved = userApprovedStates[currentPersona][alt.id];
+                if (isApproved) {
+                    count++;
+                    const nameStr = (alt.sei + " " + alt.mei).trim();
+                    const cleanName = nameStr || alt.label;
+
+                    if (currentPersona === 'takahashi') {
+                        badgeContainerTakahashi.appendChild(createBadge(cleanName));
+                        mappingListTakahashi.appendChild(createMappingItem(`${cleanName} ➔ 髙橋 健太 (正式の対応)`));
+                    } else if (currentPersona === 'santos') {
+                        badgeContainerSantos.appendChild(createBadge(cleanName));
+                        mappingListSantos.appendChild(createMappingItem(`${cleanName} ➔ SANTOS MARIA CLARA (正式の対応)`));
+                    } else if (currentPersona === 'custom') {
+                        badgeContainerCustom.appendChild(createBadge(cleanName));
+                        mappingListCustom.appendChild(createMappingItem(`${cleanName} ➔ ${p.formalName} (正式の対応)`));
+                    }
+                }
+            });
+
+            // 基準ヨミの対応も明示
+            if (currentPersona === 'takahashi') {
+                badgeContainerTakahashi.appendChild(createBadge("タカハシ ケンタ"));
+                mappingListTakahashi.appendChild(createMappingItem("タカハシ ケンタ ➔ 髙橋 健太 (正式の対応)"));
+                count++;
+            } else if (currentPersona === 'santos') {
+                badgeContainerSantos.appendChild(createBadge("サントス マリア クララ"));
+                mappingListSantos.appendChild(createMappingItem("サントス マリア クララ ➔ SANTOS MARIA CLARA (正式の対応)"));
+                count++;
+            } else if (currentPersona === 'custom') {
+                badgeContainerCustom.appendChild(createBadge(p.kana));
+                mappingListCustom.appendChild(createMappingItem(`${p.kana} ➔ ${p.formalName} (正式の対応)`));
+                count++;
+            }
+
+            // カードの承認件数を動的に更新
+            document.getElementById('hero-approved-count-label').textContent = `登録済み表記数: ${count}パターン`;
+        }
+
+        function createBadge(text) {
+            const span = document.createElement('span');
+            span.className = "text-[10px] bg-slate-800 border border-slate-700 text-indigo-300 px-2 py-0.5 rounded";
+            span.textContent = text;
+            return span;
+        }
+
+        function createMappingItem(text) {
+            const li = document.createElement('li');
+            li.textContent = text;
+            return li;
+        }
+
+        // 「従来の入力を再現する」処理
+        function triggerManualError() {
+            // 先に成功用カラーなどのスタイル競合をクリアする
+            resetInputStyles();
+            
+            updateStepGuide(4);
+
+            // 警告カードなどを隠す
+            document.getElementById('no-approval-card').classList.add('hidden');
+            document.getElementById('verification-card').classList.add('hidden');
+
+            const p = personaData[currentPersona];
+            const logBox = document.getElementById('log-box');
+            logBox.innerHTML = "";
+            
+            const startDiv = document.createElement('div');
+            startDiv.className = "text-rose-500 font-bold";
+            startDiv.textContent = "[!] 従来の入力データの不整合検証を開始...";
+            logBox.appendChild(startDiv);
+
+            if (currentForm === 'bank') {
+                const inputSei = document.getElementById('bank-input-sei');
+                const inputMei = document.getElementById('bank-input-mei');
+                const inputKana = document.getElementById('bank-input-kana');
+
+                inputSei.value = p.errBankSei;
+                inputMei.value = p.errBankMei;
+                inputKana.value = p.errBankKana;
+
+                // 入力値自体をリアルタイムに直接検査する(ペルソナ名でのハードコード分岐を廃止)
+                let hasSeiErr = isOutsideJis0208(p.errBankSei) || hasLatin(p.errBankSei);
+                let hasMeiErr = isOutsideJis0208(p.errBankMei) || hasLatin(p.errBankMei) || hasSpace(p.errBankMei);
+                let hasKanaErr = hasSpace(p.errBankKana);
+
+                // カスタム用の名エラー文言を動的に生成
+                let customMeiMsg = "";
+                if (hasMeiErr) {
+                    if (hasLatin(p.errBankMei)) {
+                        customMeiMsg = "銀行システムで制限されているラテン文字（英字）が含まれています。";
+                    } else if (hasSpace(p.errBankMei)) {
+                        customMeiMsg = "名欄にスペース（空白）は使用できません。";
+                    } else {
+                        customMeiMsg = "JIS X 0208規格に適合しない文字が含まれています。";
+                    }
+                }
+
+                if (hasSeiErr) {
+                    inputSei.setAttribute('aria-invalid', 'true');
+                    const seiErrText = document.getElementById('bank-sei-err-text');
+                    seiErrText.textContent = "🚫 " + (p.errBankSeiMsg || "JIS X 0208規格の範囲外の文字または制限文字が含まれています。");
+                    seiErrText.classList.remove('hidden');
+                    inputSei.classList.add('border-rose-500', 'bg-rose-50', 'pulse-input-err');
+                    safeAppendLog("[ERROR] 姓: " + (p.errBankSeiMsg || "JIS X 0208規格の範囲外の文字または制限文字が含まれています。"), "text-rose-400");
+                } else {
+                    inputSei.removeAttribute('aria-invalid');
+                    document.getElementById('bank-sei-err-text').classList.add('hidden');
+                }
+
+                if (hasMeiErr) {
+                    inputMei.setAttribute('aria-invalid', 'true');
+                    const meiErrText = document.getElementById('bank-mei-err-text');
+                    meiErrText.textContent = "🚫 " + (p.errBankMeiMsg || customMeiMsg);
+                    meiErrText.classList.remove('hidden');
+                    inputMei.classList.add('border-rose-500', 'bg-rose-50', 'pulse-input-err');
+                    safeAppendLog("[ERROR] 名: " + (p.errBankMeiMsg || customMeiMsg), "text-rose-400");
+                } else {
+                    inputMei.removeAttribute('aria-invalid');
+                    document.getElementById('bank-mei-err-text').classList.add('hidden');
+                }
+
+                if (hasKanaErr) {
+                    inputKana.setAttribute('aria-invalid', 'true');
+                    const kanaErrText = document.getElementById('bank-kana-err-text');
+                    kanaErrText.textContent = "🚫 " + p.errBankKanaMsg;
+                    kanaErrText.classList.remove('hidden');
+                    inputKana.classList.add('border-rose-500', 'bg-rose-50', 'pulse-input-err');
+                    safeAppendLog("[ERROR] フリガナ: " + p.errBankKanaMsg, "text-rose-400");
+                } else {
+                    inputKana.removeAttribute('aria-invalid');
+                    document.getElementById('bank-kana-err-text').classList.add('hidden');
+                }
+
+                // アシスタント解説
+                document.getElementById('assistant-title').innerText = "手動再現エラー検出";
+                document.getElementById('assistant-text').innerText = "システムが想定する規格と入力されたお名前が衝突し、エラーが返されました。これらを直すために、本人は表記要件を自分で調べて書き直す必要があります。次は「氏名コードで自動入力」を試してください。";
+
+            } else {
+                // 行政フォームエラー
+                const inputName = document.getElementById('gov-input-name');
+                const inputKana = document.getElementById('gov-input-kana');
+
+                inputName.value = p.errGovName;
+                inputKana.value = p.errGovKana;
+
+                const hasGovNameErr = (p.errGovName !== p.altNameGovName);
+                const hasGovKanaErr = (p.errGovKana !== p.altNameGovKana);
+
+                if (hasGovNameErr) {
+                    inputName.setAttribute('aria-invalid', 'true');
+                    const nameErrText = document.getElementById('gov-name-err-text');
+                    nameErrText.textContent = "🚫 " + p.errGovNameMsg;
+                    nameErrText.classList.remove('hidden');
+                    inputName.classList.add('border-rose-500', 'bg-rose-50', 'pulse-input-err');
+                    safeAppendLog("[ERROR] " + p.errGovNameMsg, "text-rose-400");
+                } else {
+                    inputName.removeAttribute('aria-invalid');
+                    document.getElementById('gov-name-err-text').classList.add('hidden');
+                }
+
+                if (hasGovKanaErr) {
+                    inputKana.setAttribute('aria-invalid', 'true');
+                    const kanaErrText = document.getElementById('gov-kana-err-text');
+                    kanaErrText.textContent = "🚫 " + p.errGovKanaMsg;
+                    kanaErrText.classList.remove('hidden');
+                    inputKana.classList.add('border-rose-500', 'bg-rose-50', 'pulse-input-err');
+                    safeAppendLog("[ERROR] " + p.errGovKanaMsg, "text-rose-400");
+                } else {
+                    inputKana.removeAttribute('aria-invalid');
+                    document.getElementById('gov-kana-err-text').classList.add('hidden');
+                }
+
+                document.getElementById('assistant-title').innerText = "名義不適合エラー検出";
+                document.getElementById('assistant-text').innerText = "行政の手続き要件に一致しない表記で送信されたため、このデモで公的記録に基づく正式表記として設定された表記（髙橋 健太等）と異なり、照合不適合となります。";
+            }
+        }
+
+        // 「氏名コードで自動入力」処理
+        function scanShimeiCode() {
+            // 警告と確認カードのクリア
+            document.getElementById('no-approval-card').classList.add('hidden');
+            document.getElementById('verification-card').classList.add('hidden');
+            resetInputStyles();
+
+            const p = personaData[currentPersona];
+            const logBox = document.getElementById('log-box');
+            logBox.innerHTML = "";
+
+            const startDiv = document.createElement('div');
+            startDiv.className = "text-indigo-400 font-bold";
+            startDiv.textContent = "[SYSTEM] 氏名コード連携開始。本人が承認した表記リストから要件に合致する表記を優先順に探索中...";
+            logBox.appendChild(startDiv);
+
+            // 探索フェーズ（本人が承認しており、かつフォームの制約に完全に適合する代替表記を探す）
+            let matchedAlternative = null;
+            let checkedCount = 0;
+            let matchedCandidates = [];
+
+            if (currentForm === 'bank') {
+                // 銀行フォームの制約：JIS外文字不可(!hasOutsideJis), ラテン不可(!hasLatin), 空白不可(!hasSpace)
+                p.alternatives.forEach(alt => {
+                    const isApprovedByUser = userApprovedStates[currentPersona][alt.id];
+                    if (isApprovedByUser) {
+                        checkedCount++;
+                        // 適合検査
+                        const fitsJis = !alt.hasOutsideJis;
+                        const fitsLatin = !alt.hasLatin;
+                        const fitsSpace = !alt.hasSpace;
+
+                        if (fitsJis && fitsLatin && fitsSpace) {
+                            matchedCandidates.push(alt);
+                        }
+                    }
+                });
+
+                if (matchedCandidates.length > 0) {
+                    // 優先順位（並び替え順で先頭の候補）を採用
+                    matchedAlternative = matchedCandidates[0];
+                }
+            } else {
+                // 行政フォームは制約制限がない、または正式表記をそのまま使用するため承認を不要とする
+                matchedAlternative = {
+                    sei: p.altNameGovName,
+                    mei: "",
+                    kana: p.altNameGovKana,
+                    label: "正式表記そのまま適用"
+                };
+            }
+
+            // 適合表記が承認されていないかチェックする（不承認警告）
+            if (currentForm === 'bank' && !matchedAlternative) {
+                let reqMessage = "JIS X 0208適合・ラテン文字なし・空白なしフリガナを満たす承認済み代替表記";
+                document.getElementById('missing-req-label').textContent = reqMessage;
+                document.getElementById('no-approval-card').classList.remove('hidden');
+                
+                safeAppendLog("[WARN] このシステム要件を満たす、本人が事前承認した代替表記がプロファイル内に見つかりません。", "text-amber-400");
+                safeAppendLog("[WARN] 本人が承認していない代替表記を担当者が勝手に適用することはできません。手続きを中断します。", "text-amber-400");
+
+                document.getElementById('assistant-title').innerText = "表記の不承認警告が発生";
+                document.getElementById('assistant-text').innerText = "本人が承認していない表記をシステムが勝手に選んで代入することは、自律権の侵害であり禁止されています。新たにこの場で表記を承認するか、ステップ2で承認を行ってください。";
+                return;
+            }
+
+            // 承認済みの場合、調停処理を開始
+            updateStepGuide(4);
+
+            setTimeout(() => {
+                if (currentForm === 'bank') {
+                    const inputSei = document.getElementById('bank-input-sei');
+                    const inputMei = document.getElementById('bank-input-mei');
+                    const inputKana = document.getElementById('bank-input-kana');
+
+                    inputSei.value = matchedAlternative.sei;
+                    inputMei.value = matchedAlternative.mei;
+                    inputKana.value = matchedAlternative.kana;
+
+                    inputSei.classList.add('border-emerald-500', 'bg-emerald-50/50');
+                    inputMei.classList.add('border-emerald-500', 'bg-emerald-50/50');
+                    inputKana.classList.add('border-emerald-500', 'bg-emerald-50/50');
+
+                    // 複数適合時のログ表現（順序設定を表現）
+                    if (matchedCandidates.length > 1) {
+                        safeAppendLog(`[INFO] 制約を満たす承認済み表記が${matchedCandidates.length}件見つかりました。本人が設定した優先順位に従い『${matchedAlternative.label}』を適用します。`, "text-emerald-300");
+                    }
+
+                    // 動的ログの配列
+                    const dynamicLogBank = [
+                        "[SYSTEM] ── 送信先『サクラ銀行オンライン（デモ用の架空システム）』の入力要件を解釈中 ──",
+                        "[CHECK] 文字制約：JIS X 0208（第1・第2水準）のみ。ラテン文字は使用できません。",
+                        "[CHECK] ミドルネーム項目：無し。名欄のスペース混入を制限します。",
+                        "[CHECK] フリガナ制限：全角カタカナのみ、空白文字を除外します。",
+                        "[PROCESS] 本人の『代替表記リスト』から優先順位に従って適合する表記を探索...",
+                        `[MATCH] 正式表記『${p.formalName}』 ➔ 本人が承認した『${matchedAlternative.label}』を適用。`,
+                        `[MATCH] フリガナ ➔ 空白を除去した『${matchedAlternative.kana}』を適用。`,
+                        "[SUCCESS] 適合する調停値を自動入力しました。"
+                    ];
+
+                    dynamicLogBank.forEach(log => {
+                        let colorClass = "text-slate-300";
+                        if (log.includes("[SUCCESS]")) colorClass = "text-emerald-400 font-bold";
+                        if (log.includes("[MATCH]")) colorClass = "text-indigo-300";
+                        if (log.includes("[CHECK]")) colorClass = "text-amber-300";
+                        safeAppendLog(log, colorClass);
+                    });
+
+                    // 窓口確認カードの表示
+                    document.getElementById('verify-system-name').innerText = (matchedAlternative.sei + " " + matchedAlternative.mei).trim();
+                    document.getElementById('verify-official-text').innerText = p.formalName;
+                    document.getElementById('verification-card').classList.remove('hidden');
+
+                    document.getElementById('assistant-title').innerText = "自動調停完了";
+                    document.getElementById('assistant-text').innerText = `本人が承認した表記のうち、このフォームの制約（JIS X 0208・ラテン文字不可・空白不可）を満たす『${matchedAlternative.sei} ${matchedAlternative.mei}』を適用しました。本人が承認していない表記は使われていません。`;
+
+                } else {
+                    const inputName = document.getElementById('gov-input-name');
+                    const inputKana = document.getElementById('gov-input-kana');
+
+                    inputName.value = p.altNameGovName;
+                    inputKana.value = p.altNameGovKana;
+
+                    inputName.classList.add('border-emerald-500', 'bg-emerald-50/50');
+                    inputKana.classList.add('border-emerald-500', 'bg-emerald-50/50');
+
+                    // 動的ログの配列
+                    const dynamicLogGov = [
+                        "[SYSTEM] ── 送信先『特別一時給付金窓口（デモ用の架空システム）』の入力要件を解釈中 ──",
+                        "[CHECK] 文字制約：行政事務標準文字（約7万字）の範囲を適用可能。",
+                        "[CHECK] フリガナ制限：住民データ照合のため、登録済みの区切り形式に一致していること。",
+                        `[PROCESS] 本人の『代替表記リスト』より正式表記『${p.formalName}』をそのまま適用。`,
+                        `[MATCH] カナ：登録済みの区切り形式『${p.altNameGovKana}』をそのまま適用。`,
+                        "[LINK] 正式表記との対応情報が、機関側の照合を支援する情報として提示されました。",
+                        "[SUCCESS] 自動調停プロセスを正常終了しました。"
+                    ];
+
+                    dynamicLogGov.forEach(log => {
+                        let colorClass = "text-slate-300";
+                        if (log.includes("[SUCCESS]")) colorClass = "text-emerald-400 font-bold";
+                        if (log.includes("[MATCH]")) colorClass = "text-indigo-300";
+                        if (log.includes("[LINK]")) colorClass = "text-emerald-300 font-bold";
+                        if (log.includes("[CHECK]")) colorClass = "text-amber-300";
+                        safeAppendLog(log, colorClass);
+                    });
+
+                    // 窓口確認カードの表示
+                    document.getElementById('verify-system-name').innerText = p.altNameGovName;
+                    document.getElementById('verify-official-text').innerText = p.formalName;
+                    document.getElementById('verification-card').classList.remove('hidden');
+
+                    document.getElementById('assistant-title').innerText = "自動調停完了";
+                    document.getElementById('assistant-text').innerText = `このデモで公的記録に基づく正式表記として設定された表記である『${p.altNameGovName}』として入力しました。登録済みの区切り形式を保ち、給付手続きにおける照合失敗を減らすことを想定しています。`;
+                }
+            }, 100);
+        }
+
+        // 独自承認ダイアログ処理
+        function openApproveModal(callback) {
+            modalConfirmCallback = callback;
+            const modal = document.getElementById('approve-confirm-modal');
+            modal.classList.remove('hidden');
+            // 「承認しない」ボタンにフォーカスを移す
+            document.getElementById('modal-cancel-btn').focus();
+        }
+
+        function closeApproveModal(isConfirmed) {
+            document.getElementById('approve-confirm-modal').classList.add('hidden');
+            if (modalConfirmCallback) {
+                modalConfirmCallback(isConfirmed);
+                modalConfirmCallback = null;
+            }
+            // 「ここで承認して適用」ボタンにフォーカスを戻す
+            const quickBtn = document.getElementById('quick-approve-btn');
+            if (quickBtn) {
+                quickBtn.focus();
+            }
+        }
+
+        // Escapeキーイベントでのモーダルキャンセル
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('approve-confirm-modal');
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeApproveModal(false);
+            }
+        });
+
+        function quickApproveAndFill() {
+            openApproveModal(function(isConfirmed) {
+                if (isConfirmed) {
+                    if (currentPersona === 'takahashi') {
+                        userApprovedStates.takahashi.allowStandard = true;
+                    } else if (currentPersona === 'santos') {
+                        userApprovedStates.santos.allowCombine = true;
+                    } else if (currentPersona === 'custom') {
+                        userApprovedStates.custom.allowStandard = true;
+                    }
+                    renderApprovalUI();
+                    scanShimeiCode();
+                }
+            });
+        }
+
+        // 入力フォームのスタイルクリア (すべての入力幅を一貫してw-fullに修正)
+        function resetInputStyles() {
+            const inputs = [
+                'bank-input-sei', 'bank-input-mei', 'bank-input-kana',
+                'gov-input-name', 'gov-input-kana'
+            ];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                el.className = "w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-all";
+                el.removeAttribute('aria-invalid');
+            });
+
+            document.getElementById('bank-sei-err-text').classList.add('hidden');
+            document.getElementById('bank-mei-err-text').classList.add('hidden');
+            document.getElementById('bank-kana-err-text').classList.add('hidden');
+            document.getElementById('gov-name-err-text').classList.add('hidden');
+            document.getElementById('gov-kana-err-text').classList.add('hidden');
+        }
+
+        function clearFormFields() {
+            resetInputStyles();
+            document.getElementById('bank-input-sei').value = "";
+            document.getElementById('bank-input-mei').value = "";
+            document.getElementById('bank-input-kana').value = "";
+            document.getElementById('gov-input-name').value = "";
+            document.getElementById('gov-input-kana').value = "";
+        }
+
+        function resetForms() {
+            clearFormFields();
+            updateStepGuide(1);
+            document.getElementById('no-approval-card').classList.add('hidden');
+            document.getElementById('verification-card').classList.add('hidden');
+            document.getElementById('assistant-title').innerText = "リセット完了";
+            document.getElementById('assistant-text').innerText = "シミュレーターを初期化しました。別のプロファイルや手続きをお試しいただけます。";
+            
+            const logBox = document.getElementById('log-box');
+            logBox.innerHTML = "";
+            safeAppendLog("[SYSTEM] シミュレーターを初期状態にリセットしました。", "text-indigo-400");
+        }
+
+        function updateStepGuide(stepNum) {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById(`step-guide-${i}`);
+                if (i === stepNum) {
+                    el.className = "border-b-2 border-indigo-500 pb-2 text-indigo-300 font-extrabold";
+                    el.setAttribute("aria-current", "step");
+                    const srText = el.querySelector(".sr-only");
+                    if (srText) srText.remove();
+                } else {
+                    el.removeAttribute("aria-current");
+                    if (i < stepNum) {
+                        el.className = "border-b-2 border-emerald-500 pb-2 text-emerald-500 font-bold";
+                        const srText = el.querySelector(".sr-only");
+                        if (!srText) {
+                            const span = document.createElement("span");
+                            span.className = "sr-only";
+                            span.textContent = "（完了）";
+                            el.appendChild(span);
+                        }
+                    } else {
+                        el.className = "border-b-2 border-slate-700 pb-2 text-slate-500";
+                        const srText = el.querySelector(".sr-only");
+                        if (srText) srText.remove();
+                    }
+                }
+            }
+        }
+
+        function selectPersona(personaId) {
+            currentPersona = personaId;
+            updateStepGuide(1);
+
+            // ボタンの見た目とaria-pressed状態を更新
+            const ids = ['takahashi', 'santos', 'custom'];
+            ids.forEach(id => {
+                const btn = document.getElementById(`btn-${id}`);
+                if (id === personaId) {
+                    btn.className = "py-2 px-1.5 rounded-xl border text-[11px] font-bold transition-all text-left flex flex-col justify-between h-20 bg-indigo-600 border-indigo-400 text-white shadow-lg focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
+                    btn.setAttribute("aria-pressed", "true");
+                } else {
+                    btn.className = "py-2 px-1.5 rounded-xl border text-[11px] font-bold transition-all text-left flex flex-col justify-between h-20 bg-slate-700/60 border-slate-600 text-slate-300 hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
+                    btn.setAttribute("aria-pressed", "false");
+                }
+            });
+
+            // ヒーロー上部カードの表示更新
+            const heroName = document.getElementById('hero-formal-name');
+            const heroRomaji = document.getElementById('hero-romaji-area');
+            const p = personaData[personaId];
+
+            heroName.textContent = p.formalName;
+            if (personaId === 'takahashi') {
+                heroRomaji.textContent = "(TAKAHASHI KENTA)";
+                heroRomaji.classList.remove('hidden');
+            } else if (personaId === 'santos') {
+                heroRomaji.textContent = "(SANTOS MARIA CLARA)";
+                heroRomaji.classList.remove('hidden');
+            } else {
+                // カスタム時。ローマ字指定がなければ非表示
+                heroRomaji.textContent = "";
+                heroRomaji.classList.add('hidden');
+            }
+
+            // 非表示制御
+            document.getElementById('data-takahashi').classList.add('hidden');
+            document.getElementById('data-santos').classList.add('hidden');
+            document.getElementById('data-custom').classList.add('hidden');
+            document.getElementById(`data-${personaId}`).classList.remove('hidden');
+
+            document.getElementById('assistant-title').innerText = p.formalName + " を選択";
+            document.getElementById('assistant-text').innerText = "ステップ2で本人が使用を許可する代替表記を選択・優先度を決定し、手続きへと進んでください。";
+
+            // ログ初期化
+            const logBox = document.getElementById('log-box');
+            logBox.innerHTML = "";
+            safeAppendLog("[SYSTEM] 人物プロファイルを " + p.formalName + " に切り替えました。", "text-indigo-400");
+
+            renderApprovalUI();
+            clearFormFields();
+        }
+
+        // フォーム切り替え
+        function switchForm(formType) {
+            currentForm = formType;
+            updateStepGuide(3);
+
+            const isBank = (formType === 'bank');
+            document.getElementById('form-tab-bank').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isBank ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'} focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2`;
+            document.getElementById('form-tab-gov').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${!isBank ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'} focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2`;
+
+            document.getElementById('form-tab-bank').setAttribute('aria-selected', isBank ? 'true' : 'false');
+            document.getElementById('form-tab-gov').setAttribute('aria-selected', isBank ? 'false' : 'true');
+
+            document.getElementById('form-bank-area').classList.toggle('hidden', !isBank);
+            document.getElementById('form-gov-area').classList.toggle('hidden', isBank);
+
+            clearFormFields();
+            document.getElementById('no-approval-card').classList.add('hidden');
+            document.getElementById('verification-card').classList.add('hidden');
+        }
+
+        function updateCustomProfile() {
+            const formal = document.getElementById('cust-formal').value.trim();
+            const kana = document.getElementById('cust-kana').value.trim();
+            const alt1 = document.getElementById('cust-alt1').value.trim();
+
+            const splitSei = document.getElementById('cust-split-sei').value.trim();
+            const splitMei = document.getElementById('cust-split-mei').value.trim();
+            const splitKanaSei = document.getElementById('cust-split-kana-sei').value.trim();
+            const splitKanaMei = document.getElementById('cust-split-kana-mei').value.trim();
+
+            if (!formal || !kana || !alt1 || !splitSei || !splitMei || !splitKanaSei || !splitKanaMei) {
+                safeAppendLog("[ERROR] 全てのカスタム登録用項目を埋めてください。", "text-rose-400");
+                return;
+            }
+
+            // プロファイルデータの完全上書き
+            personaData.custom.formalName = formal;
+            personaData.custom.kana = kana;
+
+            // 銀行・行政用データの論理設計(スペース詰め等)
+            personaData.custom.altNameBankSei = splitSei;
+            personaData.custom.altNameBankMei = splitMei;
+            personaData.custom.altNameBankKana = (splitKanaSei + splitKanaMei).replace(/[\s　]+/g, "");
+
+            personaData.custom.altNameGovName = formal; // そのまま
+            personaData.custom.altNameGovKana = kana;   // そのまま
+
+            // 代替表記探索配列の動的アップデート (labelを splitSei + splitMei から生成)
+            personaData.custom.alternatives = [
+                {
+                    id: "allowStandard",
+                    label: `${splitSei} ${splitMei}（カスタム承認置換）`,
+                    sei: splitSei,
+                    mei: splitMei,
+                    kana: (splitKanaSei + splitKanaMei).replace(/[\s　]+/g, ""),
+                    hasOutsideJis: isOutsideJis0208(splitSei) || isOutsideJis0208(splitMei),
+                    hasLatin: hasLatin(splitSei) || hasLatin(splitMei),
+                    hasSpace: false
+                }
+            ];
+
+            // 手動エラー時のダミー値（エラー再現用。指定された分割入力に従い𠮷を再現可能にする）
+            personaData.custom.errBankSei = document.getElementById('cust-manual-sei').value.trim();
+            personaData.custom.errBankMei = document.getElementById('cust-manual-mei').value.trim();
+            personaData.custom.errBankKana = kana; // スペースを含んだヨミ
+
+            personaData.custom.errGovName = alt1; 
+            personaData.custom.errGovKana = kana.replace(/[\s　]+/g, ""); // スペースがない状態
+
+            // エラー理由記述の生成
+            personaData.custom.errBankSeiMsg = `JIS X 0208規格に適合しない文字、または制限文字が含まれています。`;
+            personaData.custom.errBankMeiMsg = `名前に制限はありません。`;
+            personaData.custom.errBankKanaMsg = `フリガナに不要な空白（スペース）が含まれています。`;
+            personaData.custom.errGovNameMsg = `正式名『${formal}』と異なる表記『${alt1}』が指定されているため不一致になります。`;
+            personaData.custom.errGovKanaMsg = `登録済みの区切り形式（姓名間スペース）がありません。`;
+
+            // 承認状態リセットと再構築
+            userApprovedStates.custom.allowStandard = true;
+            renderApprovalUI();
+
+            // カードイメージの正式氏名を動的に同期
+            document.getElementById('hero-formal-name').textContent = formal;
+
+            const logBox = document.getElementById('log-box');
+            logBox.innerHTML = "";
+            safeAppendLog(`[CUSTOM] 氏名コードプロファイル「${formal}」をカードへ正常に上書き登録しました。`, "text-emerald-400");
+        }
+
+        // 初期構築
+        window.onload = function() {
+            renderApprovalUI();
+        };
+    </script>
+</body>
+</html>
